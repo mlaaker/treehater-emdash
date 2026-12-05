@@ -1,0 +1,108 @@
+# Update this EmDash site, build it, deploy it to Cloudflare, and commit the new lockfile.
+# Started by the Update buttons on Micah’s “Software updates” dashboard.
+# Nothing is deployed unless the install and the build both succeed.
+name: Update EmDash
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to update
+        type: choice
+        default: emdash-core
+        options:
+          - emdash-core
+          - "@emdash-cms/plugin-forms"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ inputs.target }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 8a497e94551222093a598d3fa0c30190
+    steps:
+      - name: Check the Cloudflare token is set
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN secret to this repository (Settings → Secrets and variables → Actions) first."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install the current versions
+        run: pnpm install --frozen-lockfile
+
+      - name: Record versions before
+        id: before
+        run: echo "list=$(pnpm list --depth 0 --json | jq -r '.[0] | ((.dependencies // {}) + (.devDependencies // {})) | to_entries | map(select(.key == "emdash" or (.key | startswith("@emdash-cms/")))) | map("\(.key)@\(.value.version)") | join(" ")')" >> "$GITHUB_OUTPUT"
+
+      - name: Update
+        run: |
+          if [ "$TARGET" = "emdash-core" ]; then
+            pnpm update --latest emdash @emdash-cms/cloudflare
+          else
+            pnpm update --latest "$TARGET"
+          fi
+
+      - name: Record versions after
+        id: after
+        run: echo "list=$(pnpm list --depth 0 --json | jq -r '.[0] | ((.dependencies // {}) + (.devDependencies // {})) | to_entries | map(select(.key == "emdash" or (.key | startswith("@emdash-cms/")))) | map("\(.key)@\(.value.version)") | join(" ")')" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if nothing changed
+        id: changed
+        run: |
+          if git diff --quiet -- package.json pnpm-lock.yaml; then
+            echo "Already on the latest version — nothing to deploy." >> "$GITHUB_STEP_SUMMARY"
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        if: steps.changed.outputs.any == 'true'
+        run: pnpm run build
+
+      - name: Deploy to Cloudflare
+        if: steps.changed.outputs.any == 'true'
+        run: pnpm exec wrangler deploy
+
+      - name: Commit the new versions
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml
+          git commit -m "Update $TARGET (from the Software updates dashboard)"
+          git push
+
+      - name: Summary
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          {
+            echo "## Updated $TARGET"
+            echo
+            echo "**Before:** ${{ steps.before.outputs.list }}"
+            echo
+            echo "**After:** ${{ steps.after.outputs.list }}"
+            echo
+            echo "Deployed with \`wrangler deploy\`. EmDash applies its database migrations on the first request."
+            echo
+            echo "On your Mac, run \`git pull\` in this repo before working on it again."
+          } >> "$GITHUB_STEP_SUMMARY"
