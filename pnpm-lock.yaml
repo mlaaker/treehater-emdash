@@ -21,8 +21,8 @@ importers:
         specifier: ^1.7.1
         version: 1.7.1(b54e0104726960791b12c908ec62adec)
       '@emdash-cms/plugin-forms':
-        specifier: ^0.2.15
-        version: 0.2.15(87e24e177c2fb1ad8d8eac97c33f8bb1)
+        specifier: ^0.2.16
+        version: 0.2.16(87e24e177c2fb1ad8d8eac97c33f8bb1)
       astro:
         specifier: ^7.3.2
         version: 7.4.3(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -540,8 +540,8 @@ packages:
   '@emdash-cms/gutenberg-to-portable-text@1.7.1':
     resolution: {integrity: sha512-s3F8VaGKy/nZfWGb1OrwnNEkHqwBcT7Y8PBcX1mI780KhtYWcYFycp7W9FRSviH2g0pY7w497GKJKgF2hDRVRg==}
 
-  '@emdash-cms/plugin-forms@0.2.15':
-    resolution: {integrity: sha512-OpJtHS5w4Re63idsBUsQwn//acn/WDj9chn8WALupcoSEoTWqujb4VHGCvwdeG0UcqjR7EVmp0ZGoJ77dJsJSw==}
+  '@emdash-cms/plugin-forms@0.2.16':
+    resolution: {integrity: sha512-8vEB2/4SC1tluvm+uPc3IwIDq4/pNoo86X2PwtqgPCZENXTzn991gS2dohvVteAo9UfKDWme/KwTsQ8ziO+aww==}
     peerDependencies:
       '@cloudflare/kumo': 2.19.0
       '@lingui/react': ^5.9.4
@@ -4311,13 +4311,14 @@ snapshots:
       '@wordpress/block-serialization-default-parser': 5.57.0
       parse5: 7.3.0
 
-  '@emdash-cms/plugin-forms@0.2.15(87e24e177c2fb1ad8d8eac97c33f8bb1)':
+  '@emdash-cms/plugin-forms@0.2.16(87e24e177c2fb1ad8d8eac97c33f8bb1)':
     dependencies:
       '@cloudflare/kumo': 2.19.0(@date-fns/tz@1.5.0)(@phosphor-icons/react@2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@types/react@19.3.0)(date-fns@4.4.0)(echarts@6.1.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(zod@4.6.7)
       '@lingui/react': 5.9.5(react@19.2.4)
       '@phosphor-icons/react': 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       astro: 7.4.3(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       emdash: 1.7.1(@astrojs/react@7.1.2(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(esbuild@0.28.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(yaml@2.9.1))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.4.3(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3)
+      mime: 4.1.2
       react: 19.2.4
       ulidx: 2.4.1
 
